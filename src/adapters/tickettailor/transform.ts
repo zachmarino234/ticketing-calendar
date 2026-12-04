@@ -21,7 +21,7 @@ export function getStatus(event: TicketTailorEvent): AvailabilityStatus {
 function toPerformance(event: TicketTailorEvent): Performance {
   return {
     id: event.id,
-    showId: event.event_series_id,
+    seriesId: event.event_series_id,
     startsAt: event.start.iso,
     timezone: event.timezone,
     status: getStatus(event),
