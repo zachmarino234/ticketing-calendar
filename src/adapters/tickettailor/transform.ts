@@ -23,6 +23,7 @@ function toPerformance(event: TicketTailorEvent): Performance {
     id: event.id,
     seriesId: event.event_series_id,
     startsAt: event.start.iso,
+    endsAt: event.end.iso,
     timezone: event.timezone,
     status: getStatus(event),
     bookingUrl: event.checkout_url
