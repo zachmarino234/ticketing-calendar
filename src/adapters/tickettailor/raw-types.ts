@@ -21,7 +21,7 @@ export interface TicketTailorDateTime {
 export interface TicketTailorTicketType {
     id: string
     name: string
-    quantity: number
+    quantity: number // number of tickets remaining
     quantity_issued: number
     quantity_total: number
 }
