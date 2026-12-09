@@ -1,22 +1,17 @@
 import { useEffect, useState } from "react";
 import type { Performance } from "../core/types";
-import { fetchEvents } from "../adapters/tickettailor/fetch";
-import { toPerformances } from "../adapters/tickettailor/transform";
 
-export function usePerformances() {
-  // three pieces of state: performances (start []), loading (start true), error (start null)
+export function usePerformances(load: () => Promise<Performance[]>) {
   const [performances, setPerformances] = useState<Performance[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
 
   useEffect(() => {
-    let ignore = false; // see note below
+    let ignore = false;
 
-    // 1. call fetchEvents()
     const fetchData = async () => {
       try {
-        const raw = await fetchEvents();
-        const performances = toPerformances(raw);
+        const performances = await load();
         if (!ignore) {
           setPerformances(performances);
           setLoading(false);
