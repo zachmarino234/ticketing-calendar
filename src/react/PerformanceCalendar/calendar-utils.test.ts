@@ -2,8 +2,10 @@ import { describe, it, expect } from "vitest";
 import raw from "../../../fixtures/tt-events.json";
 import { toPerformances } from "../../adapters/tickettailor/transform";
 import type { TicketTailorList, TicketTailorEvent } from "../../adapters/tickettailor/raw-types";
+import type { Performance } from "../../core/types";
 import {
   buildCalendar,
+  dateKeyFor,
   formatStatus,
   formatTime,
   getMonthFromArray,
@@ -13,6 +15,39 @@ import {
 } from "./calendar-utils";
 
 const fixture = raw as TicketTailorList<TicketTailorEvent>;
+
+function perf(startsAt: string, timezone = "America/New_York"): Performance {
+  return {
+    id: startsAt,
+    seriesId: "test",
+    startsAt,
+    endsAt: startsAt,
+    timezone,
+    status: "available",
+    bookingUrl: "#",
+  };
+}
+
+describe("dateKeyFor", () => {
+  it("keeps an evening show on its local date even when UTC is the next day", () => {
+    // 7:30 PM Jan 1 in New York = 00:30 Jan 2 UTC
+    expect(dateKeyFor(perf("2027-01-02T00:30:00Z"))).toBe("2027-01-01");
+  });
+
+  it("handles a matinee where UTC and local dates match", () => {
+    // 2:00 PM Jan 1 in New York = 19:00 Jan 1 UTC
+    expect(dateKeyFor(perf("2027-01-01T19:00:00Z"))).toBe("2027-01-01");
+  });
+
+  it("still works with Ticket Tailor-style offset strings", () => {
+    expect(dateKeyFor(perf("2026-11-20T19:30:00-05:00"))).toBe("2026-11-20");
+  });
+
+  it("uses the venue timezone, not New York", () => {
+    // 00:30 UTC Jan 2 is still Jan 1 in Los Angeles (4:30 PM)
+    expect(dateKeyFor(perf("2027-01-02T00:30:00Z", "America/Los_Angeles"))).toBe("2027-01-01");
+  });
+});
 
 describe("getMonthFromArray", () => {
   it("should return December for month number 12", () => {
@@ -61,6 +96,15 @@ describe("groupByDate", () => {
   it("should return an empty object for an empty array", () => {
     const grouped = groupByDate([]);
     expect(grouped).toEqual({});
+  });
+
+  it("puts a matinee and an evening show on the same local day", () => {
+    const groups = groupByDate([
+      perf("2027-01-01T19:00:00Z"), // 2:00 PM Jan 1
+      perf("2027-01-02T00:30:00Z"), // 7:30 PM Jan 1
+    ]);
+    expect(groups["2027-01-01"]).toHaveLength(2);
+    expect(groups["2027-01-02"]).toBeUndefined();
   });
 });
 

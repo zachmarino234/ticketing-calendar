@@ -68,11 +68,21 @@ export function getMonthFromArray(monthNumber: number): MonthName | undefined {
   return MONTHS[monthNumber - 1];
 }
 
+// The calendar date (YYYY-MM-DD) of a performance in its venue's timezone.
+export function dateKeyFor(p: Performance): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: p.timezone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date(p.startsAt))
+}
+
 // Group performances by date (YYYY-MM-DD) for easier rendering in the calendar.
 export function groupByDate(performances: Performance[]): Record<string, Performance[]> {
   const groups: Record<string, Performance[]> = {};
   for (const p of performances) {
-    const date = p.startsAt.slice(0, 10); // "2026-11-21"
+    const date = dateKeyFor(p)
     if (!groups[date]) groups[date] = [];
     groups[date].push(p);
   }
