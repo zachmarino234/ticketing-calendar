@@ -20,7 +20,7 @@ export default defineConfig(({ mode }) => {
           target: "https://www.eventbriteapi.com/v3",
           changeOrigin: true,
           rewrite: (p) => p.replace(/^\/api\/eb/, ""),
-          headers: { Authorization: `Bearer ${env.EVENTBRITE_API_KEY}` },
+          headers: { Authorization: `Bearer ${env.EVENTBRITE_PRIVATE_TOKEN}` },
         },
       },
     },
